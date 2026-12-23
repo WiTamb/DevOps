@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    image: taskflow-api:local
+    container_name: taskflow-api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: taskflow-api
+      APP_VERSION: 1.0.0
+      LOG_LEVEL: INFO
+    networks:
+      - taskflow
+    restart: unless-stopped
+
+networks:
+  taskflow:
+    name: taskflow
