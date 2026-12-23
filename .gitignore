@@ -22,3 +22,4 @@ security/reports/
 .idea/
 Thumbs.db
 .DS_Store
+pytest-report.xml
