@@ -110,3 +110,86 @@ jobs:
           done
           curl -fs http://localhost:8000/health
           docker inspect --format '{{.Config.User}}' taskflow-api:${{ github.sha }} | grep -qx 10001
+
+      # The exact image tested below (Kind, smoke tests, DAST) is the one published later
+      - name: Save image
+        run: docker save taskflow-api:${{ github.sha }} -o image.tar
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-image
+          path: image.tar
+          retention-days: 1
+
+  deploy-kind:
+    name: Deploy to Kind, smoke tests & DAST
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download image artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: docker-image
+
+      - name: Load image into Docker
+        run: docker load -i image.tar
+
+      # Temporary cluster inside this runner; destroyed at the end of the job
+      - name: Create Kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: taskflow-ci
+
+      - name: Load image into Kind
+        run: kind load docker-image taskflow-api:${{ github.sha }} --name taskflow-ci
+
+      - name: Deploy manifests
+        run: |
+          kubectl apply -f k8s/
+          kubectl set image deployment/taskflow-api taskflow-api=taskflow-api:${{ github.sha }}
+          kubectl rollout status deployment/taskflow-api --timeout=180s
+          kubectl get pods,svc -l app.kubernetes.io/name=taskflow-api -o wide
+
+      - name: Wait for the service (port-forward)
+        run: |
+          kubectl port-forward svc/taskflow-api 8000:8000 > /tmp/port-forward.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          echo "Service not reachable"; cat /tmp/port-forward.log; exit 1
+
+      - name: Smoke tests
+        run: bash scripts/smoke_test.sh http://localhost:8000
+
+      # Passive scan (-S safe mode): every operation of /openapi.json is requested, no attacks.
+      # Exit code != 0 on any WARN or FAIL alert -> the pipeline fails (see security/README.md).
+      - name: DAST (OWASP ZAP API scan)
+        run: |
+          mkdir -p security/reports && chmod 777 security/reports
+          docker run --rm --network host -v "$PWD/security/reports:/zap/wrk:rw" \
+            zaproxy/zap-stable:2.17.1 zap-api-scan.py \
+            -t http://localhost:8000/openapi.json -f openapi -S \
+            -r zap-report.html -J zap-report.json -w zap-report.md
+
+      - name: Add ZAP summary to the job summary
+        if: always()
+        run: cat security/reports/zap-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload DAST report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dast-report
+          path: security/reports/zap-report.*
+
+      - name: Pod logs and events (on failure)
+        if: failure()
+        run: |
+          kubectl describe deployment taskflow-api || true
+          kubectl logs deploy/taskflow-api --tail=100 || true
+          kubectl get events --sort-by=.lastTimestamp || true
