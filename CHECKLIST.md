@@ -8,16 +8,17 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| REST API with Task CRUD (in-memory) | `app/main.py` | `uvicorn app.main:app` + Swagger `/docs` | Swagger screenshot | TODO |
-| Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | TODO |
-| Correct HTTP codes / validation / 404 / empty title | `app/main.py` | `pytest` | test output | TODO |
+| REST API with Task CRUD (in-memory) | `app/main.py` | `uvicorn app.main:app` + Swagger `/docs` | Swagger screenshot | VERIFIED (all endpoints called on a live uvicorn server) |
+| Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | VERIFIED (101 lines before instrumentation) |
+| Correct HTTP codes / validation / 404 / empty title | `app/main.py`, `tests/test_main.py` | `pytest --cov=app` | test output | VERIFIED (19 passed, 100 % coverage) |
+| Automated tests, isolated (store reset per test), coverage | `tests/test_main.py` | `pytest --cov=app --cov-report=term-missing` | test output screenshot | VERIFIED (metrics test added in #6) |
 
 ## GitHub workflow (10 %)
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | — | IMPLEMENTED |
-| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list` | Issues screenshot | MANUAL ACTION REQUIRED (gh not installed) |
+| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list` | Issues screenshot | MANUAL ACTION REQUIRED (`gh auth login`) |
 | One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | TODO |
 | ≥ 1 peer review exchange with a classmate | `docs/github-workflow.md` §5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
 
@@ -58,7 +59,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | Deployment (1 replica, probes, resources, non-root) + ClusterIP Service | `k8s/` | `kubectl get pods,svc` | screenshots | TODO |
-| Local Kind cluster, access via port-forward | `docs/demo-guide.md` | `curl localhost:8000/health` | screenshot | TODO (Kind not installed) |
+| Local Kind cluster, access via port-forward | `docs/demo-guide.md` | `curl localhost:8000/health` | screenshot | TODO |
 
 ## Report & presentation (20 %)
 
