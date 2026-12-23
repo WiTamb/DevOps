@@ -26,7 +26,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Lint (Ruff), tests, coverage | `.github/workflows/ci-cd.yml` | GitHub Actions run | green run screenshot | TODO |
+| Lint (Ruff), tests, coverage, Docker build + container smoke test | `.github/workflows/ci-cd.yml` | GitHub Actions run (`gh run list`) | green run screenshot | IMPLEMENTED (steps verified locally; see CI run on PR) |
 | Docker build, Kind deploy, smoke tests | `.github/workflows/ci-cd.yml` | GitHub Actions run | job logs | TODO |
 | Publish tested image to Docker Hub (main only) | `.github/workflows/ci-cd.yml` | Docker Hub tags | Docker Hub screenshot | TODO |
 
