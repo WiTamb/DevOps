@@ -27,7 +27,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | Lint (Ruff), tests, coverage, Docker build + container smoke test | `.github/workflows/ci-cd.yml` | GitHub Actions run (`gh run list`) | green run screenshot | VERIFIED (green run: https://github.com/WiTamb/DevOps/actions/runs/51307368729) |
-| Docker build, Kind deploy, smoke tests | `.github/workflows/ci-cd.yml` | GitHub Actions run | job logs | TODO |
+| Docker build, Kind deploy, smoke tests | `.github/workflows/ci-cd.yml`, `scripts/smoke_test.sh` | GitHub Actions run | job logs | IMPLEMENTED (smoke tests verified locally; CI run pending) |
 | Publish tested image to Docker Hub (main only) | `.github/workflows/ci-cd.yml` | Docker Hub tags | Docker Hub screenshot | TODO |
 
 ## Containerization (10 %)
@@ -52,7 +52,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | SAST (Bandit) local + CI, JSON report, severity policy | `security/README.md`, `pyproject.toml`, workflow job `sast` | `bandit -r app scripts -c pyproject.toml --severity-level medium --confidence-level medium` | `sast-report` artifact | VERIFIED (local: app/ 0 findings, 3 LOW triaged; gate proven to fail on a vulnerable sample; green CI: https://github.com/WiTamb/DevOps/actions/runs/51314282257) |
-| DAST (OWASP ZAP API scan on deployed API) | `security/`, workflow | ZAP report | HTML report | TODO |
+| DAST (OWASP ZAP passive API scan on deployed API, OpenAPI-driven) | `security/README.md`, `scripts/smoke_test.sh`, workflow job `deploy-kind` | ZAP report | `dast-report` artifact (HTML/JSON/MD) | IMPLEMENTED (local: 1 WARN found → fixed with nosniff header → 0 alerts, all REST operations requested; CI run pending) |
 
 ## Kubernetes (10 %)
 
