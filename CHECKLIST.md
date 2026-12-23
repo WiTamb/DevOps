@@ -58,8 +58,8 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Deployment (1 replica, probes, resources, non-root) + ClusterIP Service | `k8s/` | `kubectl get pods,svc` | screenshots | TODO |
-| Local Kind cluster, access via port-forward | `docs/demo-guide.md` | `curl localhost:8000/health` | screenshot | TODO |
+| Deployment (1 replica, probes, resources, non-root) + ClusterIP Service + ConfigMap | `k8s/*.yaml` | `kubectl get pods,svc` | screenshots | VERIFIED (Kind v0.33 / k8s 1.37: pod 1/1 Running, uid 10001, read-only FS, API answers through the ClusterIP Service, rolling update + rollback OK, runs without observability stack) |
+| Local Kind cluster, access via port-forward | `k8s/README.md` | `kubectl port-forward svc/taskflow-api 8080:8000` | screenshot | MANUAL ACTION REQUIRED (host kubectl blocked by Avast HTTPS scanning; verified from inside the node meanwhile) |
 
 ## Report & presentation (20 %)
 
