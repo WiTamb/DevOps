@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment / secrets
+.env
+*.pem
+*.key
+
+# Generated security reports (CI keeps them as artifacts)
+security/reports/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
