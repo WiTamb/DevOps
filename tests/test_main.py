@@ -149,6 +149,14 @@ def test_requests_are_logged_as_json(client, caplog):
     assert "timestamp" in log
 
 
+def test_logs_contain_trace_id_for_correlation(client, caplog):
+    with caplog.at_level(logging.INFO):
+        client.get("/tasks", headers={"X-Request-ID": "traced"})
+    trace_id = logged_entry(caplog, "traced")["trace_id"]
+    assert len(trace_id) == 32
+    assert int(trace_id, 16) != 0
+
+
 def test_health_probes_are_logged_at_debug(client, caplog):
     with caplog.at_level(logging.DEBUG):
         client.get("/health", headers={"X-Request-ID": "probe"})
