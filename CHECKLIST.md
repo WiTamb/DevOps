@@ -1,26 +1,26 @@
-﻿# Project Checklist
+# Project Checklist
 
 Maps every requirement of *DevOps Project.pdf* to files, verification commands and evidence.
 
-Statuses: `TODO` Â· `IN PROGRESS` Â· `IMPLEMENTED` (written, not yet tested) Â· `VERIFIED` (actually tested) Â· `MANUAL ACTION REQUIRED`
+Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · `VERIFIED` (actually tested) · `MANUAL ACTION REQUIRED`
 
 ## Backend functionality (10 %)
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | REST API with Task CRUD (in-memory) | `app/main.py` | `uvicorn app.main:app` + Swagger `/docs` | Swagger screenshot | VERIFIED (all endpoints called on a live uvicorn server) |
-| Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | VERIFIED (101 lines before instrumentation) |
-| Correct HTTP codes / validation / 404 / empty title | `app/main.py`, `tests/test_main.py` | `pytest --cov=app` | test output | VERIFIED (19 passed, 100 % coverage) |
-| Automated tests, isolated (store reset per test), coverage | `tests/test_main.py` | `pytest --cov=app --cov-report=term-missing` | test output screenshot | VERIFIED (metrics test added in #6) |
+| Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | VERIFIED (134 lines incl. logging + metrics) |
+| Correct HTTP codes / validation / 404 / empty title | `app/main.py`, `tests/test_main.py` | `pytest --cov=app` | test output | VERIFIED (24 passed, 100 % coverage) |
+| Automated tests, isolated (store reset per test), coverage | `tests/test_main.py` | `pytest --cov=app --cov-report=term-missing` | test output screenshot | VERIFIED (incl. metrics, JSON logs, 500 error path) |
 
 ## GitHub workflow (10 %)
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | â€” | IMPLEMENTED |
-| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list --state all` | Issues screenshot | VERIFIED (issues #1â€“#12 created) |
-| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs #13â€“#16 opened; merging is done by the student) |
-| â‰¥ 1 peer review exchange with a classmate | `docs/github-workflow.md` Â§5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
+| Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | — | IMPLEMENTED |
+| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list --state all` | Issues screenshot | VERIFIED (issues #1–#12 created) |
+| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs opened per issue; merging is done by the student) |
+| ≥ 1 peer review exchange with a classmate | `docs/github-workflow.md` §5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
 
 ## CI/CD pipeline (15 %)
 
@@ -41,11 +41,11 @@ Statuses: `TODO` Â· `IN PROGRESS` Â· `IMPLEMENTED` (written, not yet tested)
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Prometheus metrics on `/metrics` | `app/main.py`, `monitoring/prometheus.yml` | `curl /metrics`, Prometheus targets UP | screenshot | TODO |
+| Prometheus metrics on `/metrics` | `app/main.py`, `monitoring/prometheus.yml` | `curl /metrics`, Prometheus targets UP | screenshot | IN PROGRESS (`/metrics` VERIFIED in container: `http_requests_total{handler,method,status}`, `http_request_duration_seconds`; Prometheus scrape in #7) |
 | Grafana dashboard (provisioned) | `monitoring/grafana/` | open http://localhost:3000 | dashboard screenshot | TODO |
-| Structured JSON logs | `app/main.py` | `docker compose logs api` | log sample | TODO |
-| Tracing (OpenTelemetry â†’ Jaeger) | `app/main.py`, `docker-compose.yml` | http://localhost:16686 | trace screenshot | TODO |
-| Traffic generator | `scripts/` | run script | â€” | TODO |
+| Structured JSON logs | `app/main.py` | `docker compose logs api` | log sample | IN PROGRESS (timestamp, level, method, path, status_code, duration_ms, request_id VERIFIED in container; trace_id added in #7) |
+| Tracing (OpenTelemetry → Jaeger) | `app/main.py`, `docker-compose.yml` | http://localhost:16686 | trace screenshot | TODO |
+| Traffic generator | `scripts/` | run script | — | TODO |
 
 ## Security (10 %)
 
@@ -65,7 +65,7 @@ Statuses: `TODO` Â· `IN PROGRESS` Â· `IMPLEMENTED` (written, not yet tested)
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| README with setup, Docker, API examples | `README.md` | review | â€” | IN PROGRESS |
-| Final report (1â€“2 pages) | `docs/report.md` | review | â€” | TODO |
-| Presentation (8â€“10 slides) + Q&A prep | `docs/presentation.md`, `docs/qa.md` | review | â€” | TODO |
-| Demo guide & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | â€” | TODO |
+| README with setup, Docker, API examples | `README.md` | review | — | IN PROGRESS |
+| Final report (1–2 pages) | `docs/report.md` | review | — | TODO |
+| Presentation (8–10 slides) + Q&A prep | `docs/presentation.md`, `docs/qa.md` | review | — | TODO |
+| Demo guide & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | — | TODO |

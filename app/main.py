@@ -1,36 +1,75 @@
 """TaskFlow API - a minimal task management REST API built with FastAPI."""
 
+import logging
 import os
+import sys
+import time
+import uuid
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field, StringConstraints
+from pythonjsonlogger.json import JsonFormatter
 
 APP_NAME = os.getenv("APP_NAME", "taskflow-api")
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
 
+
+# JSON logs: one object per line with timestamp, level, message and the request fields.
+_handler = logging.StreamHandler(sys.stdout)
+_handler.setFormatter(
+    JsonFormatter("%(levelname)s %(message)s", rename_fields={"levelname": "level"}, timestamp=True)
+)
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), handlers=[_handler])
+logger = logging.getLogger(APP_NAME)
+
 app = FastAPI(
     title="TaskFlow API",
     version=APP_VERSION,
-    description="Simple task management REST API. Storage is in memory: "
-    "all tasks are lost when the application restarts.",
+    description="Task management REST API. In-memory storage: data is lost on restart.",
 )
+
+# Prometheus metrics on /metrics: request count, duration histograms, exact status codes.
+instrumentator = Instrumentator(should_group_status_codes=False, excluded_handlers=["/metrics"])
+instrumentator.instrument(app).expose(app, include_in_schema=False)
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """One JSON log line per request. Body, query string and headers are never logged."""
+    start = time.perf_counter()
+    request_id = request.headers.get("X-Request-ID", "")[:64] or uuid.uuid4().hex
+    fields = {"method": request.method, "path": request.url.path, "request_id": request_id}
+    status_code, error = 500, None
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        return response
+    except Exception as exc:
+        error = exc
+        raise
+    finally:
+        fields["status_code"] = status_code
+        fields["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
+        # Probe traffic (/health) is logged at DEBUG to keep INFO logs readable.
+        quiet = request.url.path == "/health" and status_code < 500
+        level = logging.ERROR if status_code >= 500 else logging.DEBUG if quiet else logging.INFO
+        logger.log(level, "request completed", exc_info=error, extra=fields)
+
 
 # Whitespace is stripped first, so "" and "   " are both rejected (422).
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
 class TaskIn(BaseModel):
-    """Payload accepted by POST and PUT."""
-
     title: Title = Field(examples=["Prepare DevOps presentation"])
     description: str | None = Field(default=None, max_length=1000)
     completed: bool = False
 
 
 class Task(TaskIn):
-    """Task as returned by the API."""
-
     id: int
 
 
@@ -54,13 +93,7 @@ def get_task_or_404(task_id: int) -> Task:
 
 @app.get("/", tags=["info"])
 def root() -> dict:
-    return {
-        "name": APP_NAME,
-        "version": APP_VERSION,
-        "docs": "/docs",
-        "health": "/health",
-        "metrics": "/metrics",
-    }
+    return {"name": APP_NAME, "version": APP_VERSION, "docs": "/docs", "metrics": "/metrics"}
 
 
 @app.get("/health", tags=["info"])
