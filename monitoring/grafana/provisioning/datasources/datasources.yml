@@ -1,0 +1,16 @@
+apiVersion: 1
+
+# Traces are explored in the Jaeger UI (http://localhost:16686): Jaeger 2.x no longer serves
+# the legacy /api endpoints used by Grafana's Jaeger datasource.
+deleteDatasources:
+  - name: Jaeger
+    orgId: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
