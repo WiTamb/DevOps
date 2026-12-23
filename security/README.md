@@ -92,7 +92,9 @@ docker run --rm --network taskflow -v "$PWD/security/reports:/zap/wrk:rw" zaprox
 | Run | Alerts | Action |
 |-----|--------|--------|
 | First scan | **WARN 10021 — X-Content-Type-Options header missing** on `/`, `/health`, `/tasks`, `/openapi.json` | Without `nosniff`, a browser may "sniff" a response and interpret it as HTML/JS (XSS vector). **Fixed**: the middleware now adds `X-Content-Type-Options: nosniff` to every response (covered by a unit test). |
-| After the fix | **0 WARN, 0 FAIL, 114 rules passed** | — |
+| Local re-scan | 0 WARN, 0 FAIL, 114 rules passed | — |
+| First CI scan (Kind) | **WARN 90004 — Cross-Origin-Resource-Policy header missing** on all 6 URLs (the CI scan ran 119 rules vs 114 locally, so it caught one more issue) | Without CORP, another website can embed the API's responses in its own page (cross-origin read / Spectre-style leaks). The API has no browser front-end, so the strictest value is used. **Fixed**: `Cross-Origin-Resource-Policy: same-origin` added to every response (unit test). |
+| After both fixes | see the latest `dast-report` artifact | — |
 
 Why no other alerts: the API returns JSON only, sets no cookies, exposes no stack traces
 (unhandled errors return a generic 500 and are logged server-side), and the `server` header
