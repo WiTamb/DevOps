@@ -66,7 +66,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| README with setup, Docker, API examples | `README.md` | review | — | IN PROGRESS |
-| Final report (1–2 pages) | `docs/report.md` | review | — | TODO |
-| Presentation (8–10 slides) + Q&A prep | `docs/presentation.md`, `docs/qa.md` | review | — | TODO |
-| Demo guide & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | — | TODO |
+| README with setup, Docker, API examples | `README.md` | review | — | IMPLEMENTED (all sections; Docker Hub user to fill after first publication) |
+| Final report (1–2 pages) | `docs/report.md` | review | — | IMPLEMENTED (peer-review paragraph to complete after the exchange) |
+| Presentation (9 slides) + Q&A prep (20 questions) | `docs/presentation.md`, `docs/qa.md` | review | — | IMPLEMENTED (slides to build from the plan + screenshots) |
+| Demo guide (FR) & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | screenshots | IMPLEMENTED / MANUAL ACTION REQUIRED (take the 19 screenshots) |
