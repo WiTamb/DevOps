@@ -125,9 +125,11 @@ def test_metrics_endpoint_exposes_prometheus_metrics(client):
     assert 'handler="/metrics"' not in body
 
 
-def test_security_header_nosniff(client):
-    assert client.get("/tasks").headers["X-Content-Type-Options"] == "nosniff"
-    assert client.get("/tasks/999").headers["X-Content-Type-Options"] == "nosniff"
+@pytest.mark.parametrize("path", ["/", "/tasks", "/tasks/999", "/openapi.json"])
+def test_security_headers(client, path):
+    headers = client.get(path).headers
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["Cross-Origin-Resource-Policy"] == "same-origin"
 
 
 def test_request_id_is_returned_and_propagated(client):
