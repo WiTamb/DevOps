@@ -54,7 +54,7 @@ async def log_requests(request: Request, call_next):
     try:
         response = await call_next(request)
         status_code = response.status_code
-        response.headers["X-Request-ID"] = request_id
+        response.headers.update({"X-Request-ID": request_id, "X-Content-Type-Options": "nosniff"})
         return response
     except Exception as exc:
         error = exc
