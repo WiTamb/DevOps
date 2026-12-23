@@ -1,0 +1,70 @@
+# Project Checklist
+
+Maps every requirement of *DevOps Project.pdf* to files, verification commands and evidence.
+
+Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · `VERIFIED` (actually tested) · `MANUAL ACTION REQUIRED`
+
+## Backend functionality (10 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| REST API with Task CRUD (in-memory) | `app/main.py` | `uvicorn app.main:app` + Swagger `/docs` | Swagger screenshot | TODO |
+| Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | TODO |
+| Correct HTTP codes / validation / 404 / empty title | `app/main.py` | `pytest` | test output | TODO |
+
+## GitHub workflow (10 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | — | IMPLEMENTED |
+| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list` | Issues screenshot | MANUAL ACTION REQUIRED (gh not installed) |
+| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | TODO |
+| ≥ 1 peer review exchange with a classmate | `docs/github-workflow.md` §5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
+
+## CI/CD pipeline (15 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| Lint (Ruff), tests, coverage | `.github/workflows/ci-cd.yml` | GitHub Actions run | green run screenshot | TODO |
+| Docker build, Kind deploy, smoke tests | `.github/workflows/ci-cd.yml` | GitHub Actions run | job logs | TODO |
+| Publish tested image to Docker Hub (main only) | `.github/workflows/ci-cd.yml` | Docker Hub tags | Docker Hub screenshot | TODO |
+
+## Containerization (10 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| Slim non-root Dockerfile with healthcheck | `Dockerfile`, `.dockerignore` | `docker build`, `docker ps` (healthy) | screenshot | TODO |
+| Docker Compose (API, Prometheus, Grafana, Jaeger) | `docker-compose.yml` | `docker compose up --build -d` | `docker compose ps` | TODO |
+
+## Observability (15 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| Prometheus metrics on `/metrics` | `app/main.py`, `monitoring/prometheus.yml` | `curl /metrics`, Prometheus targets UP | screenshot | TODO |
+| Grafana dashboard (provisioned) | `monitoring/grafana/` | open http://localhost:3000 | dashboard screenshot | TODO |
+| Structured JSON logs | `app/main.py` | `docker compose logs api` | log sample | TODO |
+| Tracing (OpenTelemetry → Jaeger) | `app/main.py`, `docker-compose.yml` | http://localhost:16686 | trace screenshot | TODO |
+| Traffic generator | `scripts/` | run script | — | TODO |
+
+## Security (10 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| SAST (Bandit) local + CI, JSON report, severity policy | `security/`, workflow | `bandit -r app -f json` | report artifact | TODO |
+| DAST (OWASP ZAP API scan on deployed API) | `security/`, workflow | ZAP report | HTML report | TODO |
+
+## Kubernetes (10 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| Deployment (1 replica, probes, resources, non-root) + ClusterIP Service | `k8s/` | `kubectl get pods,svc` | screenshots | TODO |
+| Local Kind cluster, access via port-forward | `docs/demo-guide.md` | `curl localhost:8000/health` | screenshot | TODO (Kind not installed) |
+
+## Report & presentation (20 %)
+
+| Requirement | Files | Verification | Evidence | Status |
+|---|---|---|---|---|
+| README with setup, Docker, API examples | `README.md` | review | — | IN PROGRESS |
+| Final report (1–2 pages) | `docs/report.md` | review | — | TODO |
+| Presentation (8–10 slides) + Q&A prep | `docs/presentation.md`, `docs/qa.md` | review | — | TODO |
+| Demo guide & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | — | TODO |
