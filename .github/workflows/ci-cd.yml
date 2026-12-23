@@ -47,9 +47,43 @@ jobs:
             coverage.xml
             pytest-report.xml
 
+  sast:
+    name: SAST (Bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install Bandit
+        run: pip install -r requirements-dev.txt
+
+      # Informational: every finding, all severities, kept as an artifact
+      - name: Bandit full report (JSON)
+        run: |
+          mkdir -p security/reports
+          bandit -r app scripts -c pyproject.toml -f json -o security/reports/bandit.json --exit-zero
+
+      # Policy gate (security/README.md): fail on MEDIUM or HIGH severity findings
+      - name: Bandit gate (fail on medium/high)
+        run: bandit -r app scripts -c pyproject.toml --severity-level medium --confidence-level medium
+
+      - name: Upload SAST report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sast-report
+          path: security/reports/bandit.json
+
   build:
     name: Build Docker image
-    needs: test
+    needs: [test, sast]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

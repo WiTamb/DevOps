@@ -51,7 +51,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| SAST (Bandit) local + CI, JSON report, severity policy | `security/`, workflow | `bandit -r app -f json` | report artifact | TODO |
+| SAST (Bandit) local + CI, JSON report, severity policy | `security/README.md`, `pyproject.toml`, workflow job `sast` | `bandit -r app scripts -c pyproject.toml --severity-level medium --confidence-level medium` | `sast-report` artifact | IMPLEMENTED (local: app/ 0 findings, 3 LOW triaged; gate proven to fail on a vulnerable sample; CI run pending) |
 | DAST (OWASP ZAP API scan on deployed API) | `security/`, workflow | ZAP report | HTML report | TODO |
 
 ## Kubernetes (10 %)
