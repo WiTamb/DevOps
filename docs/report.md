@@ -111,7 +111,7 @@ rollback on a local Kind cluster. The application runs without the observability
 ## 11. Conclusion
 
 TaskFlow API is deliberately small, but it goes through a complete, automated delivery chain:
-planned work, reviewed pull requests, tested and scanned code, a reproducible container, a
+planned work, pull requests checked by CI, tested and scanned code, a reproducible container, a
 verified Kubernetes deployment and a published image, with metrics, logs and traces to observe
 it. The main limitation is in-memory storage; the next steps would be a database, a GitOps tool
 to deploy automatically to a cluster, and alerting rules on the metrics already collected.

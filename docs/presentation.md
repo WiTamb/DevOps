@@ -172,4 +172,4 @@ Speaker notes are in French (language of the defence); slide content is in Engli
 > « J'ai appris à m'appuyer sur des bibliothèques existantes pour rester sous les 150 lignes,
 > et à diagnostiquer avant de corriger, par exemple un antivirus qui interceptait le HTTPS. Un
 > pipeline strict trouve de vrais problèmes. Pour aller plus loin : une base de données, un outil
-> GitOps pour déployer automatiquement, et des alertes. Merci, je suis prêt pour vos questions. »
+> GitOps pour déployer automatiquement, et des alertes. Merci de votre attention, place à vos questions. »
