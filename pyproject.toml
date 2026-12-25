@@ -6,6 +6,10 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 
+[tool.bandit]
+# Scanned: app/ and scripts/. Severity policy is applied on the command line (see security/README.md)
+exclude_dirs = ["tests", ".venv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
