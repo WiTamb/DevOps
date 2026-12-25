@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap">
 <style>
 html, body { margin: 0; height: 100%; background: #12161F; overflow: hidden; }
-#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
-#stage { position: relative; width: 1920px; height: 1080px; transform-origin: center center; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; transform: translate(-50%, -50%) scale(.5); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
 #stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; display: none; }
 #stage > section.on, #stage > section.leaving { display: flex; }
 #stage > section aside { display: none; }
@@ -596,7 +596,7 @@ body.static .n::after { content: attr(aria-label); }
 
   function fit() {
     var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    stage.style.transform = 'scale(' + s + ')';
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
   }
 
   function prepCounters() {
