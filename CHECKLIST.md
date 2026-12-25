@@ -1,8 +1,8 @@
-# Project Checklist
+﻿# Project Checklist
 
 Maps every requirement of *DevOps Project.pdf* to files, verification commands and evidence.
 
-Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · `VERIFIED` (actually tested) · `MANUAL ACTION REQUIRED`
+Statuses: `TODO` Â· `IN PROGRESS` Â· `IMPLEMENTED` (written, not yet tested) Â· `VERIFIED` (actually tested) Â· `MANUAL ACTION REQUIRED`
 
 ## Backend functionality (10 %)
 
@@ -17,16 +17,16 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | — | IMPLEMENTED |
-| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list --state all` | Issues screenshot | VERIFIED (issues #1–#12 created) |
-| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs #13–#16 opened; merging is done by the student) |
-| ≥ 1 peer review exchange with a classmate | `docs/github-workflow.md` §5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
+| Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | â€” | IMPLEMENTED |
+| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list --state all` | Issues screenshot | VERIFIED (issues #1â€“#12 created) |
+| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs #13â€“#16 opened; merging is done by the student) |
+| â‰¥ 1 peer review exchange with a classmate | `docs/github-workflow.md` Â§5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
 
 ## CI/CD pipeline (15 %)
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Lint (Ruff), tests, coverage | `.github/workflows/ci-cd.yml` | GitHub Actions run | green run screenshot | TODO |
+| Lint (Ruff), tests, coverage, Docker build + container smoke test | `.github/workflows/ci-cd.yml` | GitHub Actions run (`gh run list`) | green run screenshot | VERIFIED (green run: https://github.com/WiTamb/DevOps/actions/runs/51307368729) |
 | Docker build, Kind deploy, smoke tests | `.github/workflows/ci-cd.yml` | GitHub Actions run | job logs | TODO |
 | Publish tested image to Docker Hub (main only) | `.github/workflows/ci-cd.yml` | Docker Hub tags | Docker Hub screenshot | TODO |
 
@@ -44,8 +44,8 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Prometheus metrics on `/metrics` | `app/main.py`, `monitoring/prometheus.yml` | `curl /metrics`, Prometheus targets UP | screenshot | TODO |
 | Grafana dashboard (provisioned) | `monitoring/grafana/` | open http://localhost:3000 | dashboard screenshot | TODO |
 | Structured JSON logs | `app/main.py` | `docker compose logs api` | log sample | TODO |
-| Tracing (OpenTelemetry → Jaeger) | `app/main.py`, `docker-compose.yml` | http://localhost:16686 | trace screenshot | TODO |
-| Traffic generator | `scripts/` | run script | — | TODO |
+| Tracing (OpenTelemetry â†’ Jaeger) | `app/main.py`, `docker-compose.yml` | http://localhost:16686 | trace screenshot | TODO |
+| Traffic generator | `scripts/` | run script | â€” | TODO |
 
 ## Security (10 %)
 
@@ -65,7 +65,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| README with setup, Docker, API examples | `README.md` | review | — | IN PROGRESS |
-| Final report (1–2 pages) | `docs/report.md` | review | — | TODO |
-| Presentation (8–10 slides) + Q&A prep | `docs/presentation.md`, `docs/qa.md` | review | — | TODO |
-| Demo guide & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | — | TODO |
+| README with setup, Docker, API examples | `README.md` | review | â€” | IN PROGRESS |
+| Final report (1â€“2 pages) | `docs/report.md` | review | â€” | TODO |
+| Presentation (8â€“10 slides) + Q&A prep | `docs/presentation.md`, `docs/qa.md` | review | â€” | TODO |
+| Demo guide & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | â€” | TODO |
