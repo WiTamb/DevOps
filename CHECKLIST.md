@@ -18,8 +18,8 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | — | IMPLEMENTED |
-| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list` | Issues screenshot | MANUAL ACTION REQUIRED (`gh auth login`) |
-| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | TODO |
+| Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list --state all` | Issues screenshot | VERIFIED (issues #1–#12 created) |
+| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs #13–#16 opened; merging is done by the student) |
 | ≥ 1 peer review exchange with a classmate | `docs/github-workflow.md` §5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
 
 ## CI/CD pipeline (15 %)
@@ -34,8 +34,8 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Slim non-root Dockerfile with healthcheck | `Dockerfile`, `.dockerignore` | `docker build`, `docker ps` (healthy) | screenshot | TODO |
-| Docker Compose (API, Prometheus, Grafana, Jaeger) | `docker-compose.yml` | `docker compose up --build -d` | `docker compose ps` | TODO |
+| Slim non-root Dockerfile with healthcheck | `Dockerfile`, `.dockerignore` | `docker build`, `docker ps` (healthy), `docker exec taskflow-api id` | screenshot | VERIFIED (python:3.12-slim, uid 10001, healthy, 198 MB, dependency layer cached on rebuild) |
+| Docker Compose (API, Prometheus, Grafana, Jaeger) | `docker-compose.yml` | `docker compose up --build -d` | `docker compose ps` | IN PROGRESS (API service verified; monitoring services added in #7) |
 
 ## Observability (15 %)
 
