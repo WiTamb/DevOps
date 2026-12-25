@@ -1,9 +1,12 @@
 """API tests for TaskFlow. Each test starts with an empty in-memory store."""
 
+import json
+import logging
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, reset_store
+from app.main import _handler, app, reset_store
 
 
 @pytest.fixture
@@ -107,3 +110,60 @@ def test_non_integer_id_is_rejected(client):
 
 def test_title_is_trimmed(client):
     assert create(client, title="  Trim me  ")["title"] == "Trim me"
+
+
+def test_metrics_endpoint_exposes_prometheus_metrics(client):
+    create(client)
+    client.get("/tasks/999")
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    body = response.text
+    assert 'http_requests_total{handler="/tasks",method="POST",status="201"}' in body
+    assert 'http_requests_total{handler="/tasks/{task_id}",method="GET",status="404"}' in body
+    assert "http_request_duration_seconds_bucket" in body
+    assert 'handler="/metrics"' not in body
+
+
+def test_request_id_is_returned_and_propagated(client):
+    assert len(client.get("/health").headers["X-Request-ID"]) == 32
+    assert client.get("/health", headers={"X-Request-ID": "abc"}).headers["X-Request-ID"] == "abc"
+
+
+def logged_entry(caplog, request_id):
+    """Find the log record of a request and render it with the application's JSON formatter."""
+    record = next(r for r in caplog.records if getattr(r, "request_id", None) == request_id)
+    return json.loads(_handler.formatter.format(record))
+
+
+def test_requests_are_logged_as_json(client, caplog):
+    with caplog.at_level(logging.INFO):
+        client.get("/tasks/42", headers={"X-Request-ID": "req-1"})
+    log = logged_entry(caplog, "req-1")
+    assert log["message"] == "request completed"
+    assert log["level"] == "INFO"
+    assert log["method"] == "GET"
+    assert log["path"] == "/tasks/42"
+    assert log["status_code"] == 404
+    assert isinstance(log["duration_ms"], float)
+    assert "timestamp" in log
+
+
+def test_health_probes_are_logged_at_debug(client, caplog):
+    with caplog.at_level(logging.DEBUG):
+        client.get("/health", headers={"X-Request-ID": "probe"})
+    assert logged_entry(caplog, "probe")["level"] == "DEBUG"
+
+
+def test_unhandled_error_returns_500_and_is_logged(caplog):
+    def boom():
+        raise RuntimeError("simulated failure")
+
+    app.add_api_route("/test-boom", boom, include_in_schema=False)
+    with caplog.at_level(logging.INFO), TestClient(app, raise_server_exceptions=False) as c:
+        response = c.get("/test-boom", headers={"X-Request-ID": "req-500"})
+    assert response.status_code == 500
+    log = logged_entry(caplog, "req-500")
+    assert log["level"] == "ERROR"
+    assert log["status_code"] == 500
+    assert "simulated failure" in log["exc_info"]

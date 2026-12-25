@@ -1,4 +1,4 @@
-﻿name: CI/CD
+name: CI/CD
 
 on:
   pull_request:          # every PR (including PRs targeting main); no secrets exposed to forks
