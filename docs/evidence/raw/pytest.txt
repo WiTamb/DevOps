@@ -1,0 +1,16 @@
+$ pytest --cov=app --cov-report=term-missing -q
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform win32, python 3.13.7-final-0 -----------
+Name              Stmts   Miss  Cover   Missing
+-----------------------------------------------
+app\__init__.py       0      0   100%
+app\main.py          96      1    99%   43
+-----------------------------------------------
+TOTAL                96      1    99%
+
+29 passed, 1 warning in 5.08s
+
+$ wc -l app/main.py
+145 app/main.py

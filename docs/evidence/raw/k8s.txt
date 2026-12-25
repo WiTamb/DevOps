@@ -1,0 +1,15 @@
+$ kubectl get pods,svc -l app.kubernetes.io/name=taskflow-api
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/taskflow-api-5fdfb99dd4-rqtcz   1/1     Running   0          28m
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/taskflow-api   ClusterIP   10.96.12.150   <none>        8000/TCP   2d3h
+
+$ kubectl get deploy taskflow-api -o jsonpath="{.spec.template.spec.containers[0].image}"
+wiemta/taskflow-api:96c9c6c9fb4af16a72073588a4231ae705f9bd40
+
+$ kubectl exec deploy/taskflow-api -- id
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+
+$ curl http://<cluster-ip>:8000/health
+{"status":"ok"}

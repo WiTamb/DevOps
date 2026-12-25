@@ -67,7 +67,7 @@ gh secret set DOCKERHUB_TOKEN        # paste a Docker Hub access token (Read & W
 
 Recommended: protect `main` (Settings → Branches → Add rule: require PR + require status checks).
 
-## 5. Peer review guide (required by the course)
+## 5. Peer review guide (optional — declared not required by the instructor)
 
 The PDF grades **the feedback you give** to a classmate. Never fake a review: it must come
 from a real classmate's GitHub account, and yours must be written on their real repository.
