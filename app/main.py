@@ -1,4 +1,4 @@
-"""TaskFlow API - a minimal task management REST API built with FastAPI."""
+"""Task management REST API (FastAPI). In-memory storage: data is lost on restart."""
 
 import logging
 import os
@@ -20,6 +20,8 @@ from pythonjsonlogger.json import JsonFormatter
 
 APP_NAME = os.getenv("APP_NAME", "taskflow-api")
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
+SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff",  # OWASP ZAP alerts 10021 and 90004
+                    "Cross-Origin-Resource-Policy": "same-origin"}
 
 # JSON logs: one object per line with timestamp, level, message and the request fields.
 _handler = logging.StreamHandler(sys.stdout)
@@ -29,8 +31,7 @@ _handler.setFormatter(
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), handlers=[_handler])
 logger = logging.getLogger(APP_NAME)
 
-DESCRIPTION = "Task management REST API. In-memory storage: data is lost on restart."
-app = FastAPI(title="TaskFlow API", version=APP_VERSION, description=DESCRIPTION)
+app = FastAPI(title="TaskFlow API", version=APP_VERSION, description=__doc__)
 
 # Prometheus metrics on /metrics: request count, duration histograms, exact status codes.
 instrumentator = Instrumentator(should_group_status_codes=False, excluded_handlers=["/metrics"])
@@ -54,7 +55,7 @@ async def log_requests(request: Request, call_next):
     try:
         response = await call_next(request)
         status_code = response.status_code
-        response.headers["X-Request-ID"] = request_id
+        response.headers.update({"X-Request-ID": request_id, **SECURITY_HEADERS})
         return response
     except Exception as exc:
         error = exc
@@ -64,8 +65,7 @@ async def log_requests(request: Request, call_next):
         fields["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
         if (span_context := trace.get_current_span().get_span_context()).is_valid:
             fields["trace_id"] = format(span_context.trace_id, "032x")  # log/trace correlation
-        # Probe traffic (/health) is logged at DEBUG to keep INFO logs readable.
-        quiet = request.url.path == "/health" and status_code < 500
+        quiet = request.url.path == "/health" and status_code < 500  # probes logged at DEBUG
         level = logging.ERROR if status_code >= 500 else logging.DEBUG if quiet else logging.INFO
         logger.log(level, "request completed", exc_info=error, extra=fields)
 
