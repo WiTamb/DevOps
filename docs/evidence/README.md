@@ -28,7 +28,7 @@ real results: nothing here should be edited or simulated.
 ## Links to keep
 
 - Successful pipeline run on `main`: *(paste the URL)*
-- Docker Hub image: *(paste the URL)*
+- Docker Hub image: https://hub.docker.com/r/wiemta/taskflow-api
 - PR reviewed by the classmate: *(paste the URL)*
 - Classmate PR reviewed by me: *(paste the URL)*
 

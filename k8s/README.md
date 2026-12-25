@@ -90,19 +90,19 @@ kubectl rollout undo deployment/taskflow-api       # back to the previous versio
 
 ### 7. Deploy the image published on Docker Hub
 
-The CI pipeline publishes the tested image as `<dockerhub-user>/taskflow-api:latest` and
-`<dockerhub-user>/taskflow-api:<commit-sha>`. Replace `<dockerhub-user>`:
+The CI pipeline publishes the tested image as `wiemta/taskflow-api:latest` and
+`wiemta/taskflow-api:<commit-sha>` (Docker Hub: https://hub.docker.com/r/wiemta/taskflow-api):
 
 ```bash
-kubectl set image deployment/taskflow-api taskflow-api=<dockerhub-user>/taskflow-api:<commit-sha>
+kubectl set image deployment/taskflow-api taskflow-api=wiemta/taskflow-api:<commit-sha>
 kubectl rollout status deployment/taskflow-api
 ```
 
 If the node cannot pull from the internet, pull on the host and load it:
 
 ```bash
-docker pull <dockerhub-user>/taskflow-api:<commit-sha>
-kind load docker-image <dockerhub-user>/taskflow-api:<commit-sha> --name taskflow
+docker pull wiemta/taskflow-api:<commit-sha>
+kind load docker-image wiemta/taskflow-api:<commit-sha> --name taskflow
 ```
 
 Prefer the commit SHA tag over `latest`: it identifies exactly which tested build is running.

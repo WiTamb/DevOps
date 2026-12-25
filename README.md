@@ -275,7 +275,7 @@ sast (Bandit)  ─────────────────┘     │   
 | `sast` | Bandit full JSON report + gate (fails on medium/high) | `sast-report` |
 | `build` | Docker build (layer cache), container smoke test, non-root check, `docker save` | `docker-image` |
 | `deploy-kind` | temporary Kind cluster, `kind load`, `kubectl apply`, rollout, port-forward, `scripts/smoke_test.sh`, ZAP API scan | `dast-report` |
-| `publish` | push the **same** tested image as `<user>/taskflow-api:<sha>` and `:latest` | — |
+| `publish` | push the **same** tested image as `wiemta/taskflow-api:<sha>` and `:latest` | — |
 
 - Pull requests run everything except `publish`, so they never need the Docker Hub secrets.
 - Publication uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
@@ -353,15 +353,15 @@ Service: ClusterIP on port 8000. The app works without the observability stack.
 Published by the pipeline for every push to `main`:
 
 ```
-<dockerhub-user>/taskflow-api:latest
-<dockerhub-user>/taskflow-api:<commit-sha>
+wiemta/taskflow-api:latest
+wiemta/taskflow-api:<commit-sha>
 ```
 
 Run it or deploy it locally:
 
 ```bash
-docker run -d -p 8000:8000 <dockerhub-user>/taskflow-api:latest
-kubectl set image deployment/taskflow-api taskflow-api=<dockerhub-user>/taskflow-api:<commit-sha>
+docker run -d -p 8000:8000 wiemta/taskflow-api:latest
+kubectl set image deployment/taskflow-api taskflow-api=wiemta/taskflow-api:<commit-sha>
 kubectl rollout status deployment/taskflow-api
 ```
 
