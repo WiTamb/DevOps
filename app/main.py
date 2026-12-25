@@ -8,13 +8,18 @@ import uuid
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
+from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field, StringConstraints
 from pythonjsonlogger.json import JsonFormatter
 
 APP_NAME = os.getenv("APP_NAME", "taskflow-api")
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
-
 
 # JSON logs: one object per line with timestamp, level, message and the request fields.
 _handler = logging.StreamHandler(sys.stdout)
@@ -24,15 +29,19 @@ _handler.setFormatter(
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), handlers=[_handler])
 logger = logging.getLogger(APP_NAME)
 
-app = FastAPI(
-    title="TaskFlow API",
-    version=APP_VERSION,
-    description="Task management REST API. In-memory storage: data is lost on restart.",
-)
+DESCRIPTION = "Task management REST API. In-memory storage: data is lost on restart."
+app = FastAPI(title="TaskFlow API", version=APP_VERSION, description=DESCRIPTION)
 
 # Prometheus metrics on /metrics: request count, duration histograms, exact status codes.
 instrumentator = Instrumentator(should_group_status_codes=False, excluded_handlers=["/metrics"])
 instrumentator.instrument(app).expose(app, include_in_schema=False)
+
+# Tracing: spans are always created (trace_id in logs); exported via OTLP only if configured.
+provider = TracerProvider(resource=Resource.create({"service.name": APP_NAME}))
+if os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT"):
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+trace.set_tracer_provider(provider)
+FastAPIInstrumentor.instrument_app(app, excluded_urls="health,metrics")
 
 
 @app.middleware("http")
@@ -53,6 +62,8 @@ async def log_requests(request: Request, call_next):
     finally:
         fields["status_code"] = status_code
         fields["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
+        if (span_context := trace.get_current_span().get_span_context()).is_valid:
+            fields["trace_id"] = format(span_context.trace_id, "032x")  # log/trace correlation
         # Probe traffic (/health) is logged at DEBUG to keep INFO logs readable.
         quiet = request.url.path == "/health" and status_code < 500
         level = logging.ERROR if status_code >= 500 else logging.DEBUG if quiet else logging.INFO

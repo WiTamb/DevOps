@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s       # short interval so the demo dashboard reacts quickly
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: taskflow-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]   # Docker Compose service name, resolved on the internal network

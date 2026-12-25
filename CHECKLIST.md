@@ -9,8 +9,8 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | REST API with Task CRUD (in-memory) | `app/main.py` | `uvicorn app.main:app` + Swagger `/docs` | Swagger screenshot | VERIFIED (all endpoints called on a live uvicorn server) |
-| Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | VERIFIED (134 lines incl. logging + metrics) |
-| Correct HTTP codes / validation / 404 / empty title | `app/main.py`, `tests/test_main.py` | `pytest --cov=app` | test output | VERIFIED (24 passed, 100 % coverage) |
+| Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | VERIFIED (145 lines incl. logging, metrics and tracing) |
+| Correct HTTP codes / validation / 404 / empty title | `app/main.py`, `tests/test_main.py` | `pytest --cov=app` | test output | VERIFIED (25 passed, 99 % coverage — only the OTLP exporter line, enabled by env var, is not run in tests) |
 | Automated tests, isolated (store reset per test), coverage | `tests/test_main.py` | `pytest --cov=app --cov-report=term-missing` | test output screenshot | VERIFIED (incl. metrics, JSON logs, 500 error path) |
 
 ## GitHub workflow (10 %)
@@ -35,17 +35,17 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | Slim non-root Dockerfile with healthcheck | `Dockerfile`, `.dockerignore` | `docker build`, `docker ps` (healthy), `docker exec taskflow-api id` | screenshot | VERIFIED (python:3.12-slim, uid 10001, healthy, 198 MB, dependency layer cached on rebuild) |
-| Docker Compose (API, Prometheus, Grafana, Jaeger) | `docker-compose.yml` | `docker compose up --build -d` | `docker compose ps` | IN PROGRESS (API service verified; monitoring services added in #7) |
+| Docker Compose (API, Prometheus, Grafana, Jaeger) | `docker-compose.yml` | `docker compose up --build -d` | `docker compose ps` | VERIFIED (api healthy, prometheus, grafana, jaeger up; internal network, named volumes, health-based depends_on) |
 
 ## Observability (15 %)
 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
-| Prometheus metrics on `/metrics` | `app/main.py`, `monitoring/prometheus.yml` | `curl /metrics`, Prometheus targets UP | screenshot | IN PROGRESS (`/metrics` VERIFIED in container: `http_requests_total{handler,method,status}`, `http_request_duration_seconds`; Prometheus scrape in #7) |
-| Grafana dashboard (provisioned) | `monitoring/grafana/` | open http://localhost:3000 | dashboard screenshot | TODO |
-| Structured JSON logs | `app/main.py` | `docker compose logs api` | log sample | IN PROGRESS (timestamp, level, method, path, status_code, duration_ms, request_id VERIFIED in container; trace_id added in #7) |
-| Tracing (OpenTelemetry → Jaeger) | `app/main.py`, `docker-compose.yml` | http://localhost:16686 | trace screenshot | TODO |
-| Traffic generator | `scripts/` | run script | — | TODO |
+| Prometheus metrics on `/metrics` | `app/main.py`, `monitoring/prometheus.yml` | `curl /metrics`, http://localhost:9090/targets | screenshot | VERIFIED (target `api:8000` health=up, scrape every 5 s) |
+| Grafana dashboard (provisioned) | `monitoring/grafana/` | open http://localhost:3000 (anonymous viewer) | dashboard screenshot | VERIFIED (datasource + 9-panel dashboard auto-provisioned; every PromQL query returns real data, p95 ≈ 10 ms) |
+| Structured JSON logs | `app/main.py` | `docker compose logs api` | log sample | VERIFIED (timestamp, level, method, path, status_code, duration_ms, request_id, trace_id) |
+| Tracing (OpenTelemetry → Jaeger) | `app/main.py`, `docker-compose.yml` | http://localhost:16686, service `taskflow-api` | trace screenshot | VERIFIED (OTLP/HTTP export; trace_id from a log line found in Jaeger with 4 spans) |
+| Traffic generator | `scripts/generate_traffic.py` | `python scripts/generate_traffic.py --duration 60` | — | VERIFIED (40 s run: 200/201/204/404/422 responses) |
 
 ## Security (10 %)
 
