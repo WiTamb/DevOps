@@ -58,15 +58,15 @@ Speaker notes are in French (language of the defence); slide content is in Engli
 - 12 issues with acceptance criteria and labels
 - 1 branch + 1 pull request per issue, `Closes #N`
 - Conventional Commits, PR template, CI status on every PR
-- Peer review with a classmate
+- Findings discussed in PRs (ZAP alert raised and fixed in PR #22)
 
-**Screenshots:** Issues list · Pull requests list · one PR with CI checks · peer review comments
+**Screenshots:** Issues list · Pull requests list · one PR with CI checks and its comment
 
 **Notes orales (FR)**
 > « J'ai découpé le travail en 12 issues, chacune avec des critères d'acceptation. Pour chaque
 > issue : une branche dédiée, des commits au format Conventional Commits, et une pull request
-> liée à l'issue. La CI tourne sur chaque PR. J'ai aussi fait une revue croisée avec un camarade :
-> voici les commentaires que j'ai donnés et ceux que j'ai reçus. »
+> liée à l'issue. La CI tourne sur chaque PR et bloque si quelque chose échoue : par exemple, ici dans la
+> PR #22, ZAP a détecté un en-tête manquant, je l'ai documenté en commentaire puis corrigé. »
 
 ---
 

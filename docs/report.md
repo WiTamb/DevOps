@@ -34,9 +34,9 @@ Grafana/tracing, SAST, Kubernetes, DAST, publishing, documentation), each with a
 criteria and a label. Every issue had a dedicated branch (`feature/…`, `ci/…`, `security/…`,
 `docs/…`) and a pull request linked with `Closes #N`. Commits follow Conventional Commits
 (`feat(api): …`, `ci(security): …`). Issue and PR templates standardize descriptions.
-Each PR shows its test evidence and the CI result. Peer review followed the guide in
-`docs/github-workflow.md`: **[TO COMPLETE after the exchange — classmate, link of the PR I
-reviewed, link of my PR they reviewed, main feedback given and received]**.
+Each PR shows its test evidence and the CI result. Findings were discussed in the PRs
+themselves (e.g. the ZAP CORP alert raised and fixed in PR #22). The cross-review with a
+classmate was declared optional by the instructor and was not carried out.
 
 ## 5. CI/CD implementation
 

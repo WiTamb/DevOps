@@ -8,8 +8,8 @@ real results: nothing here should be edited or simulated.
 | 1 | `01-github-issues.png` | https://github.com/WiTamb/DevOps/issues?q=is%3Aissue | the 12 issues, labels, open/closed state |
 | 2 | `02-branches.png` | https://github.com/WiTamb/DevOps/branches (or `git branch -a`) | one branch per task (`feature/…`, `ci/…`, `security/…`, `docs/…`) |
 | 3 | `03-pull-requests.png` | https://github.com/WiTamb/DevOps/pulls?q=is%3Apr | one PR per issue, merged state, linked issues |
-| 4 | `04-peer-review-received.png` | your PR → Conversation tab | the classmate's review comments and your replies |
-| 5 | `05-peer-review-given.png` | the classmate's PR → Conversation / Files changed | the review **you** wrote (graded by the professor) |
+| 4 | `04-pr-detail.png` | https://github.com/WiTamb/DevOps/pull/22 → Conversation | description, `Closes #10`, the ZAP finding comment, merged state |
+| 5 | `05-pr-checks.png` | a PR → Checks tab | CI jobs run on the pull request (publish skipped on PRs) |
 | 6 | `06-github-actions.png` | Actions → latest run on `main` | all jobs green: test, sast, build, deploy-kind, publish + artifacts list |
 | 7 | `07-pytest.png` | `pytest --cov=app --cov-report=term-missing` | `29 passed` and the coverage table |
 | 8 | `08-docker-containers.png` | `docker compose ps` | 4 containers up, `taskflow-api` **healthy** |
@@ -29,8 +29,6 @@ real results: nothing here should be edited or simulated.
 
 - Successful pipeline run on `main` (incl. publish): https://github.com/WiTamb/DevOps/actions/runs/51792296278
 - Docker Hub image: https://hub.docker.com/r/wiemta/taskflow-api
-- PR reviewed by the classmate: *(paste the URL)*
-- Classmate PR reviewed by me: *(paste the URL)*
 
 ## Already verified during development (for reference)
 
