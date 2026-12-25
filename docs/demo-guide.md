@@ -41,7 +41,7 @@ Onglets à ouvrir dans le navigateur :
 1. Onglet **Issues** → filtre `is:issue` : les 12 issues et leurs labels.
 2. Onglet **Pull requests** → `is:pr` : une PR par issue.
 3. Ouvrir une PR (par ex. DAST) : description, `Closes #10`, checks verts, commits.
-4. Montrer la PR où le camarade a commenté, et la review que tu as écrite sur son projet.
+4. Ouvrir la PR #22 : le commentaire qui explique l'alerte ZAP trouvée par la CI et sa correction.
 
 ## 2. API et tests (slide 4) — 1 min
 
