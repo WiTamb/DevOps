@@ -29,7 +29,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Lint (Ruff), tests, coverage, Docker build + container smoke test | `.github/workflows/ci-cd.yml` | GitHub Actions run (`gh run list`) | green run screenshot | VERIFIED (green run: https://github.com/WiTamb/DevOps/actions/runs/51307368729) |
 | Docker build, Kind deploy, smoke tests | `.github/workflows/ci-cd.yml`, `scripts/smoke_test.sh` | GitHub Actions run | job logs | VERIFIED (temporary Kind cluster in CI, rollout + 16 smoke checks green: https://github.com/WiTamb/DevOps/actions/runs/51322107170) |
 | Publish tested image to Docker Hub (main only, tags `latest` + SHA, same tar as tested) | `.github/workflows/ci-cd.yml` job `publish` | Docker Hub tags, job summary | Docker Hub screenshot | MANUAL ACTION REQUIRED (set `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` secrets, then merge to main) |
-| Local deployment of the published image | `k8s/README.md` §7 | `kubectl set image ... <user>/taskflow-api:<sha>` | screenshot | TODO (after first publication) |
+| Local deployment of the published image | `k8s/README.md` §7 | `kubectl set image ... wiemta/taskflow-api:<sha>` | screenshot | TODO (after first publication) |
 
 ## Containerization (10 %)
 

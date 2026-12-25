@@ -118,10 +118,10 @@ Invoke-RestMethod http://localhost:8080/health
 Invoke-RestMethod -Method Post http://localhost:8080/tasks -ContentType "application/json" -Body '{"title":"Depuis Kubernetes"}'
 ```
 
-Option : déployer l'image publiée sur Docker Hub (remplacer `<user>` et `<sha>`) :
+Option : déployer l'image publiée sur Docker Hub (remplacer `<sha>` par le SHA du commit) :
 
 ```powershell
-kubectl set image deployment/taskflow-api taskflow-api=<user>/taskflow-api:<sha>
+kubectl set image deployment/taskflow-api taskflow-api=wiemta/taskflow-api:<sha>
 kubectl rollout status deployment/taskflow-api
 ```
 
