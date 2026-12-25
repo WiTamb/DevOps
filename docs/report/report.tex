@@ -1,0 +1,213 @@
+% =====================================================================
+%  TaskFlow API -- DevOps Project, final report (1-2 pages)
+%  Build:  tectonic report.tex      (or: pdflatex report.tex, twice)
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+% ---------------------------------------------------------------- template
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{XCharter}                 % body text
+\usepackage{fontspec}                 % XeTeX / Tectonic
+\setmonofont{Inconsolatazi4-Regular.otf}[Scale=0.92,BoldFont=Inconsolatazi4-Bold.otf]
+\usepackage[margin=1.6cm,top=1.4cm,bottom=1.6cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tabularx,booktabs}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2633}
+\definecolor{sage}{HTML}{2E6F63}
+\definecolor{clay}{HTML}{A4532E}
+\definecolor{paper}{HTML}{F5F1EA}
+\definecolor{line}{HTML}{D9D0C1}
+
+% report metadata -- edit here
+\newcommand{\reporttitle}{TaskFlow API}
+\newcommand{\reportsubtitle}{DevOps Project -- Final Report}
+\newcommand{\reportauthor}{Wiem Tamboura}
+\newcommand{\reportdate}{December 2026}
+\newcommand{\repo}{\href{https://github.com/WiTamb/DevOps}{github.com/WiTamb/DevOps}}
+\newcommand{\image}{\href{https://hub.docker.com/r/wiemta/taskflow-api}{hub.docker.com/r/wiemta/taskflow-api}}
+
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{sage}\thesection}{0.6em}{}[\vspace{-0.75em}\color{line}\rule{\linewidth}{0.5pt}]
+\titlespacing*{\section}{0pt}{0.9em}{0.35em}
+\setlist{nosep,leftmargin=1.2em,topsep=0.15em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\hl}[1]{\textcolor{sage}{\textbf{#1}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{gray}\reportauthor{} \textperiodcentered{} \reporttitle}
+\fancyfoot[R]{\footnotesize\color{gray}\thepage/\pageref{LastPage}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title block
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[paper] (current page.north west) rectangle ([yshift=-3.55cm]current page.north east);
+  \fill[sage]  ([yshift=-3.55cm]current page.north west) rectangle ([yshift=-3.65cm]current page.north east);
+\end{tikzpicture}
+\vspace*{-0.35cm}
+{\color{clay}\footnotesize\bfseries\MakeUppercase{\reportsubtitle}\par}
+\vspace{0.2em}
+{\fontsize{24}{28}\selectfont\bfseries\color{ink}\reporttitle\par}
+\vspace{0.25em}
+{\small\color{ink}\textbf{\reportauthor} \quad\textperiodcentered\quad \reportdate
+ \quad\textperiodcentered\quad \repo \quad\textperiodcentered\quad \image\par}
+\vspace{0.75cm}
+
+% ---------------------------------------------------------------- body
+\section{Overview}
+TaskFlow API is a REST API for managing tasks, written with FastAPI in \hl{145 lines}
+(logging, metrics and tracing included). The goal of the project was everything around the code:
+planning in GitHub Issues, one pull request per task, automated tests, a container image,
+a CI/CD pipeline, observability, security scanning and a Kubernetes deployment.
+Every result below comes from a real run; the screenshots and raw outputs are in
+\code{docs/evidence/}.
+
+\section{Architecture}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=4mm and 5mm,
+  box/.style={draw=line,fill=white,rounded corners=2pt,inner sep=3pt,align=center,font=\scriptsize,minimum height=8.5mm,text width=19mm},
+  key/.style={box,fill=sage!12,draw=sage},
+  pub/.style={box,fill=clay!12,draw=clay},
+  arr/.style={-{Stealth[length=1.6mm]},draw=ink!70,thick},
+  lbl/.style={font=\scriptsize\itshape,text=gray}]
+  % delivery path
+  \node[box] (dev) {\textbf{Developer}\\branch + PR};
+  \node[box,right=of dev] (gh) {\textbf{GitHub}\\issues, PRs};
+  \node[key,right=of gh,text width=27mm] (ci) {\textbf{GitHub Actions}\\test $\cdot$ SAST $\cdot$ build\\Kind deploy $\cdot$ ZAP};
+  \node[pub,right=11mm of ci] (hub) {\textbf{Docker Hub}\\\code{latest} + SHA};
+  \node[box,right=8mm of hub] (kind) {\textbf{Local Kind}\\Deployment\\ClusterIP Svc};
+  \draw[arr] (dev) -- (gh); \draw[arr] (gh) -- (ci); \draw[arr] (ci) -- node[above,lbl]{main only} (hub); \draw[arr] (hub) -- node[above,lbl]{pull} (kind);
+  % local stack
+  \node[key,below=7mm of gh,xshift=6mm] (api) {\textbf{API :8000}\\\code{/tasks} \code{/health}\\\code{/metrics}};
+  \node[box,right=of api] (prom) {\textbf{Prometheus}\\scrape every 5\,s};
+  \node[box,right=of prom] (graf) {\textbf{Grafana}\\dashboard as code};
+  \node[box,right=of graf] (jae) {\textbf{Jaeger}\\OTLP traces};
+  \draw[arr] (prom) -- (api); \draw[arr] (graf) -- (prom);
+  \draw[arr] (api.south) -- ++(0,-2.5mm) -| node[pos=0.25,below,lbl]{OpenTelemetry spans} (jae.south);
+  \begin{scope}[on background layer]
+    \node[draw=line,dashed,rounded corners=3pt,fit=(api)(jae),inner sep=2.5mm,label={[lbl]left:Compose}] {};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-0.4em}
+The API stores tasks in memory and exposes CRUD routes on \code{/tasks}, \code{/health} for probes,
+\code{/metrics} for Prometheus and Swagger on \code{/docs}. Docker Compose runs the API with Prometheus,
+Grafana and Jaeger. The same image runs in a Kind cluster.
+
+\section{Tools}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+Application   & Python 3.12, FastAPI, Pydantic v2, Uvicorn; Pytest + pytest-cov, Ruff \\
+Workflow      & GitHub Issues (12), one branch and one PR per issue, Conventional Commits, templates \\
+Delivery      & Docker (\code{python:3.12-slim}, UID 10001, \code{HEALTHCHECK}), Docker Compose, GitHub Actions, Docker Hub \\
+Observability & prometheus-fastapi-instrumentator, Prometheus 3.17, Grafana 13.3, python-json-logger, OpenTelemetry, Jaeger 2.23 \\
+Security      & Bandit (SAST), OWASP ZAP 2.17 API scan (DAST) \\
+Kubernetes    & Kind, kubectl, ConfigMap, Deployment, ClusterIP Service \\
+\end{tabularx}
+
+\section{CI/CD pipeline}
+\code{.github/workflows/ci-cd.yml} runs on every pull request and on every push to \code{main}:
+\begin{enumerate}
+  \item \textbf{test}: Ruff, then Pytest, \hl{29 tests, 99\,\% coverage}; reports kept as artifacts.
+  \item \textbf{sast}: Bandit, in parallel with the tests.
+  \item \textbf{build}: image build with layer cache, container smoke test, non-root check, then \code{docker save}.
+  \item \textbf{deploy-kind}: a temporary Kind cluster in the runner, manifests applied, rollout awaited,
+        16 smoke tests through \code{kubectl port-forward}, then the OWASP ZAP scan.
+  \item \textbf{publish} (\code{main} only): the \emph{same} saved image is tagged with the commit SHA and
+        \code{latest} and pushed to Docker Hub with repository secrets.
+\end{enumerate}
+Pull requests never reach the publish job, so they run without secrets. The run on \code{main}
+(\href{https://github.com/WiTamb/DevOps/actions/runs/51792296278}{\#51792296278}) passed all five jobs.
+I pulled \code{wiemta/taskflow-api:latest} and the SHA tag and both had the same image ID (\code{123d036e2837}).
+A GitHub-hosted runner cannot reach my laptop, so the local cluster is updated by pulling that published image.
+
+\section{Observability}
+\begin{itemize}
+  \item \textbf{Metrics:} \code{http\_requests\_total\{handler,method,status\}} and latency histograms.
+        A Grafana dashboard of 9 panels is provisioned from JSON. It shows requests per second, average and p95 latency
+        (p95 was 9.7\,ms under the demo load), error rate and status codes.
+        The high error rate on the screenshot is intentional: the traffic generator sends invalid requests on purpose to produce 404 and 422 responses.
+  \item \textbf{Logs:} one JSON line per request with method, path, status, duration, \code{request\_id} and
+        \code{trace\_id}. Errors are logged with their stack trace. Request bodies and headers are never logged.
+  \item \textbf{Tracing:} OpenTelemetry auto-instrumentation sends spans to Jaeger over OTLP.
+        For example, the log line of \code{POST /tasks} has \code{trace\_id ea78eb6f\ldots}.
+        Searching that ID in Jaeger opens the matching trace: 5 spans, 3.1\,ms.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[b]{0.43\linewidth}\centering
+  \includegraphics[width=\linewidth]{../evidence/12-grafana.png}\\[-0.1em]
+  {\scriptsize\color{gray}Grafana dashboard under the demo load}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.55\linewidth}\centering
+  \includegraphics[width=\linewidth]{../evidence/13-json-logs.png}\\[0.25em]
+  \includegraphics[width=\linewidth]{../evidence/14-jaeger.png}\\[-0.1em]
+  {\scriptsize\color{gray}JSON log lines and the Jaeger trace with the same \code{trace\_id}}
+\end{minipage}
+\end{figure}
+
+\section{Security}
+\textbf{SAST, Bandit:} Bandit scans \code{app/} and \code{scripts/} on every run, and the job fails on medium or high findings.
+The API code has 0 findings. Bandit reports 3 low findings in the traffic generator (non-cryptographic \code{random}),
+which I reviewed and accepted.\\
+\textbf{DAST, OWASP ZAP:} ZAP runs an API scan from the OpenAPI specification against the application deployed in Kind.
+It uses passive mode and runs after the smoke tests have created data. Any warning fails the pipeline.
+ZAP found \hl{two real issues}: the \code{X-Content-Type-Options} header was missing, and so was
+\code{Cross-Origin-Resource-Policy}. The second one appeared only in CI.
+I fixed both in the middleware instead of disabling the rules.
+The current report has 0 high, 0 medium and 0 low alerts, plus 3 informational alerts.
+
+\section{Kubernetes setup}
+The cluster has a ConfigMap, a Deployment and a ClusterIP Service.
+The Deployment runs \textbf{one replica}, because storage is in memory.
+It has readiness and liveness probes on \code{/health}, CPU and memory requests and limits, and a hardened
+security context: non-root UID 10001, read-only root filesystem, all capabilities dropped.
+On my local Kind cluster, the pod runs the image published by CI (SHA tag) in state \code{1/1 Running} with 0 restarts,
+and \code{/health} returns \code{\{\textquotedbl status\textquotedbl:\textquotedbl ok\textquotedbl\}} through the Service. I also tested a rolling update and a rollback.
+
+\section{Lessons learned}
+\begin{itemize}
+  \item \textbf{Reuse instead of rewriting.} The 150-line limit made me rely on standard instrumentation libraries
+        rather than hand-written logging and metrics code. That took the backend from 153 to 145 lines.
+  \item \textbf{Diagnose before fixing.} \code{git} and \code{kubectl} failed with x509 errors.
+        Inspecting the certificate showed it was issued by the Avast antivirus, which was intercepting HTTPS.
+        A full disk also crashed Docker Desktop; I rebuilt the stack and checked it again.
+  \item \textbf{Strict pipelines find real problems.} No step is forced to succeed.
+        Because of that, the CI scan caught a header that the local scan had missed.
+  \item \textbf{Versions move.} Jaeger 2.x removed the API used by Grafana's Jaeger datasource, so I explore traces in the Jaeger UI.
+  \item \textbf{Next steps:} a database for shared, multi-replica storage, GitOps deployment (Argo CD),
+        alerting rules on the metrics already collected, and a cloud cluster.
+\end{itemize}
+
+\section{Deliverables}
+{\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Where} & \textbf{Status}\\
+\midrule
+Source, Dockerfile, K8s manifests & \repo{} (\code{app/}, \code{Dockerfile}, \code{k8s/}) & done\\
+CI/CD: build, test, scan, deploy  & \code{.github/workflows/ci-cd.yml}, run \#51792296278 & done\\
+Published Docker image            & \image & done\\
+Service deployed locally          & Kind cluster, ClusterIP Service (cloud bonus not attempted) & done\\
+Observability evidence            & \code{docs/evidence/} 11--14: \code{/metrics}, Grafana, JSON logs, Jaeger & done\\
+Security evidence                 & \code{docs/evidence/} 15--16 and \code{raw/zap-report.html} & done\\
+Report and presentation           & \code{docs/report/report.pdf}, \code{presentation/} & done\\
+\bottomrule
+\end{tabularx}}
+
+\end{document}

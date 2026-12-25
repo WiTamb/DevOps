@@ -19,7 +19,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 |---|---|---|---|---|
 | Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | — | IMPLEMENTED |
 | Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list --state all` | Issues screenshot | VERIFIED (issues #1–#12 created) |
-| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs #13–#23 merged; #24 to merge) |
+| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs #13–#23 merged; #25 to merge) |
 | ≥ 1 peer review exchange with a classmate | `docs/github-workflow.md` §5 | — | — | NOT REQUIRED (instructor's decision) |
 
 ## CI/CD pipeline (15 %)
@@ -67,6 +67,6 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 | Requirement | Files | Verification | Evidence | Status |
 |---|---|---|---|---|
 | README with setup, Docker, API examples | `README.md` | review | — | IMPLEMENTED (all sections; Docker Hub user to fill after first publication) |
-| Final report (1–2 pages) | `docs/report.md` | review | — | IMPLEMENTED |
-| Presentation (9 slides) + Q&A prep (20 questions) | `docs/presentation.md`, `docs/qa.md` | review | — | IMPLEMENTED (slides to build from the plan + screenshots) |
+| Final report (1–2 pages) | `docs/report/report.tex` → `docs/report/report.pdf` (2 pages), `docs/report.md` | `tectonic docs/report/report.tex` | PDF | VERIFIED (compiled, 2 pages) |
+| Presentation (9 slides) + Q&A prep (20 questions) | `docs/presentation.md`, `docs/qa.md` | review | — | IMPLEMENTED (15-slide animated deck with real screenshots: `presentation/TaskFlow-API-presentation.html`) |
 | Demo guide (FR) & evidence list | `docs/demo-guide.md`, `docs/evidence/README.md` | review | screenshots | IMPLEMENTED / MANUAL ACTION REQUIRED (take the 19 screenshots) |

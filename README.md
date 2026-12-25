@@ -390,10 +390,11 @@ kubectl rollout status deployment/taskflow-api
 
 ## Documentation
 
-- [docs/report.md](docs/report.md) — final report
+- [docs/report/report.pdf](docs/report/report.pdf) — final report (2 pages, LaTeX source `report.tex`); [docs/report.md](docs/report.md) — longer Markdown version
+- [presentation/TaskFlow-API-presentation.html](presentation/TaskFlow-API-presentation.html) — slides (open in a browser; arrows to navigate, N for notes, F for fullscreen)
 - [docs/presentation.md](docs/presentation.md) — presentation plan
 - [docs/demo-guide.md](docs/demo-guide.md) — demo script (French)
 - [docs/qa.md](docs/qa.md) — likely questions and answers
 - [docs/github-workflow.md](docs/github-workflow.md) — issues, branches, PRs, peer review
-- [docs/evidence/README.md](docs/evidence/README.md) — screenshots to collect
+- [docs/evidence/README.md](docs/evidence/README.md) — screenshots and raw scan outputs
 - [CHECKLIST.md](CHECKLIST.md) — requirement tracking

@@ -1,7 +1,9 @@
-# Evidence — screenshots to collect
+# Evidence
 
-Save each screenshot in this folder with the suggested file name. Only real screenshots of
-real results: nothing here should be edited or simulated.
+Real screenshots of real results, nothing edited or simulated. Files present in this folder:
+01, 03, 04, 06–17. Terminal captures (07, 08, 13, 15, 17) are renderings of the real command
+output saved verbatim in `raw/*.txt`. `raw/zap-report.*` is the ZAP report of CI run 51792296278.
+Not captured yet: 02 (branches), 05 (PR checks tab); 17 combines 17–19 (pods, service, health).
 
 | # | File name | Where / command | What must be visible |
 |---|-----------|-----------------|----------------------|

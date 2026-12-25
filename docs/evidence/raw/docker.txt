@@ -1,0 +1,14 @@
+$ docker compose ps
+NAME                  IMAGE                         STATUS                    PORTS
+taskflow-api          taskflow-api:local            Up 44 minutes (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+taskflow-grafana      grafana/grafana:13.3.4        Up 44 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+taskflow-jaeger       jaegertracing/jaeger:2.23.0   Up 44 minutes             0.0.0.0:16686->16686/tcp, [::]:16686->16686/tcp
+taskflow-prometheus   prom/prometheus:v3.17.0       Up 44 minutes             0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+
+$ docker exec taskflow-api id
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+
+$ docker images wiemta/taskflow-api
+REPOSITORY            TAG                                        IMAGE ID       SIZE
+wiemta/taskflow-api   96c9c6c9fb4af16a72073588a4231ae705f9bd40   123d036e2837   220MB
+wiemta/taskflow-api   latest                                     123d036e2837   220MB

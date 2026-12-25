@@ -1,0 +1,4 @@
+$ docker logs taskflow-api | grep soutenance
+{"level": "INFO", "method": "GET", "path": "/tasks", "status_code": 200, "duration_ms": 1.01, "request_id": "soutenance-get", "trace_id": "741e4b0d3c3e94a179df3b15ec70d170"}
+{"level": "INFO", "method": "POST", "path": "/tasks", "status_code": 201, "duration_ms": 2.33, "request_id": "soutenance-post", "trace_id": "ea78eb6fea38c0badaefe8b27f61614a"}
+{"level": "INFO", "method": "GET", "path": "/tasks/9999", "status_code": 404, "duration_ms": 0.82, "request_id": "soutenance-404", "trace_id": "0f2aaf86e7cc2b26130f249bd5cfda60"}
