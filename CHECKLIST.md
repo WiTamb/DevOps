@@ -10,7 +10,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 |---|---|---|---|---|
 | REST API with Task CRUD (in-memory) | `app/main.py` | `uvicorn app.main:app` + Swagger `/docs` | Swagger screenshot | VERIFIED (all endpoints called on a live uvicorn server) |
 | Backend < 150 lines | `app/main.py` | `(Get-Content app/main.py).Count` | line count output | VERIFIED (145 lines incl. logging, metrics and tracing) |
-| Correct HTTP codes / validation / 404 / empty title | `app/main.py`, `tests/test_main.py` | `pytest --cov=app` | test output | VERIFIED (25 passed, 99 % coverage — only the OTLP exporter line, enabled by env var, is not run in tests) |
+| Correct HTTP codes / validation / 404 / empty title | `app/main.py`, `tests/test_main.py` | `pytest --cov=app` | test output | VERIFIED (29 passed, 99 % coverage — only the OTLP exporter line, enabled by env var, is not run in tests) |
 | Automated tests, isolated (store reset per test), coverage | `tests/test_main.py` | `pytest --cov=app --cov-report=term-missing` | test output screenshot | VERIFIED (incl. metrics, JSON logs, 500 error path) |
 
 ## GitHub workflow (10 %)
@@ -19,7 +19,7 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 |---|---|---|---|---|
 | Repository skeleton & templates | `.github/`, `.gitignore`, `pyproject.toml` | `git ls-files` | — | IMPLEMENTED |
 | Issues breaking down the work | `scripts/create-issues.ps1` | `gh issue list --state all` | Issues screenshot | VERIFIED (issues #1–#12 created) |
-| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs opened per issue; merging is done by the student) |
+| One branch + PR per task, Conventional Commits | `docs/github-workflow.md` | `gh pr list --state all` | PR list screenshot | IN PROGRESS (PRs #13–#23 merged; #24 open for peer review) |
 | ≥ 1 peer review exchange with a classmate | `docs/github-workflow.md` §5 | PR conversation | review screenshots | MANUAL ACTION REQUIRED |
 
 ## CI/CD pipeline (15 %)
@@ -28,8 +28,8 @@ Statuses: `TODO` · `IN PROGRESS` · `IMPLEMENTED` (written, not yet tested) · 
 |---|---|---|---|---|
 | Lint (Ruff), tests, coverage, Docker build + container smoke test | `.github/workflows/ci-cd.yml` | GitHub Actions run (`gh run list`) | green run screenshot | VERIFIED (green run: https://github.com/WiTamb/DevOps/actions/runs/51307368729) |
 | Docker build, Kind deploy, smoke tests | `.github/workflows/ci-cd.yml`, `scripts/smoke_test.sh` | GitHub Actions run | job logs | VERIFIED (temporary Kind cluster in CI, rollout + 16 smoke checks green: https://github.com/WiTamb/DevOps/actions/runs/51322107170) |
-| Publish tested image to Docker Hub (main only, tags `latest` + SHA, same tar as tested) | `.github/workflows/ci-cd.yml` job `publish` | Docker Hub tags, job summary | Docker Hub screenshot | MANUAL ACTION REQUIRED (set `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` secrets, then merge to main) |
-| Local deployment of the published image | `k8s/README.md` §7 | `kubectl set image ... wiemta/taskflow-api:<sha>` | screenshot | TODO (after first publication) |
+| Publish tested image to Docker Hub (main only, tags `latest` + SHA, same tar as tested) | `.github/workflows/ci-cd.yml` job `publish` | Docker Hub tags, job summary | Docker Hub screenshot | VERIFIED (run 51792296278 on main all green; `wiemta/taskflow-api:latest` and `:96c9c6c…` pulled, same image ID, user 10001) |
+| Local deployment of the published image | `k8s/README.md` §7 | `kubectl set image ... wiemta/taskflow-api:<sha>` | screenshot | VERIFIED (published SHA image loaded into Kind, rollout OK, `/health` OK via ClusterIP — kubectl run inside the node until the Avast exception is added) |
 
 ## Containerization (10 %)
 
