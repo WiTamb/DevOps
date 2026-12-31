@@ -133,5 +133,5 @@ pulling the published, tested image (section 7).
 |---------|-------------|
 | `ErrImagePull` / `ImagePullBackOff` with `taskflow-api:local` | image not loaded: run `kind load docker-image ...` again |
 | Pod `Running` but `0/1 READY` | readiness probe failing: `kubectl describe pod ...`, `kubectl logs ...` |
-| `x509: certificate signed by unknown authority` from kubectl on Windows | an antivirus with HTTPS scanning (e.g. Avast Web Shield) intercepts the connection to the local API server. Add an exception for `127.0.0.1` / `kubectl.exe` in the antivirus HTTPS scanning settings. |
-| `port-forward` fails: address already in use | choose another local port: `kubectl port-forward svc/taskflow-api 8081:8000` |
+| `x509: certificate signed by unknown authority` from kubectl on Windows | an antivirus with HTTPS scanning (e.g. Avast Web Shield) intercepts the connection to the local API server. Add an exception for `127.0.0.1` / `kubectl.exe` in the antivirus HTTPS scanning settings. Local-only workaround: `kubectl --insecure-skip-tls-verify ...` (never against a remote cluster). |
+| `port-forward` fails: address already in use / access forbidden | port 8080 is taken on this machine: choose another local port, e.g. `kubectl port-forward svc/taskflow-api 18080:8000` |

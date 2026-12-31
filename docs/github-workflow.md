@@ -75,14 +75,14 @@ from a real classmate's GitHub account, and yours must be written on their real 
 ### Invite a classmate to review your project
 
 ```powershell
-gh api -X PUT repos/<your-user>/taskflow-api/collaborators/<classmate-user> -f permission=push
+gh api -X PUT repos/WiTamb/DevOps/collaborators/<classmate-login> -f permission=push
 ```
 (or Settings → Collaborators → Add people). The classmate must accept the invitation e-mail.
 
 ### Request a review on one of your PRs
 
 ```powershell
-gh pr edit <pr-number> --add-reviewer <classmate-user>
+gh pr edit <pr-number> --add-reviewer <classmate-login>
 ```
 (or the "Reviewers" gear on the PR page). Keep the PR open until the review is done.
 

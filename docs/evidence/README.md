@@ -1,9 +1,11 @@
 # Evidence
 
-Real screenshots of real results, nothing edited or simulated. Files present in this folder:
-01, 03, 04, 06–17. Terminal captures (07, 08, 13, 15, 17) are renderings of the real command
+Real screenshots of real results, nothing edited or simulated. All captures are present:
+01–17 and 19. Terminal captures (02, 07, 08, 13, 15, 17, 19) are renderings of the real command
 output saved verbatim in `raw/*.txt`. `raw/zap-report.*` is the ZAP report of CI run 51792296278.
-Not captured yet: 02 (branches), 05 (PR checks tab); 17 combines 17–19 (pods, service, health).
+`17-k8s.png` covers pods + service + image + non-root user (17 and 18); `19-k8s-access.png` shows
+the API reached from the host through `kubectl port-forward` (local port 18080, as 8080 is taken).
+`02-branches.png` lists every PR with its branch: merged branches were deleted on GitHub.
 
 | # | File name | Where / command | What must be visible |
 |---|-----------|-----------------|----------------------|
@@ -23,9 +25,9 @@ Not captured yet: 02 (branches), 05 (PR checks tab); 17 combines 17–19 (pods, 
 | 14 | `14-jaeger.png` | http://localhost:16686 → service `taskflow-api` → a trace | spans of one request; ideally the same `trace_id` as in #13 |
 | 15 | `15-bandit.png` | `bandit -r app scripts -c pyproject.toml` or the `sast-report` artifact | `app/` with 0 findings, severity totals |
 | 16 | `16-zap.png` | `zap-report.html` from the `dast-report` artifact | summary with 0 alerts, scanned URLs |
-| 17 | `17-k8s-pods.png` | `kubectl get pods -o wide` | pod `taskflow-api-…` `1/1 Running`, 0 restarts |
-| 18 | `18-k8s-services.png` | `kubectl get svc taskflow-api` | type `ClusterIP`, port 8000 |
-| 19 | `19-k8s-access.png` | `kubectl port-forward svc/taskflow-api 8080:8000` + `Invoke-RestMethod http://localhost:8080/health` (or `/docs` in the browser) | the API answering through Kubernetes |
+| 17 | `17-k8s.png` | `kubectl get pods -o wide` | pod `taskflow-api-…` `1/1 Running`, 0 restarts |
+| 18 | (in `17-k8s.png`) | `kubectl get svc taskflow-api` | type `ClusterIP`, port 8000 |
+| 19 | `19-k8s-access.png` | `kubectl port-forward svc/taskflow-api 18080:8000` + `curl http://localhost:18080/health` (or `/docs` in the browser) | the API answering through Kubernetes |
 
 ## Links to keep
 

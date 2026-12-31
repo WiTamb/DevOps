@@ -34,7 +34,9 @@ Onglets à ouvrir dans le navigateur :
 - la page Docker Hub de l'image
 
 > Si `kubectl` affiche une erreur `x509`, l'antivirus intercepte le HTTPS local : ajoute
-> l'exception Avast (voir `k8s/README.md`) **avant** la soutenance.
+> l'exception Avast (voir `k8s/README.md`) **avant** la soutenance, ou, en local uniquement,
+> ajoute `--insecure-skip-tls-verify` à la commande. Le port 8080 étant déjà pris sur ce PC,
+> utilise `kubectl port-forward svc/taskflow-api 18080:8000`.
 
 ## 1. GitHub (slide 3) — 45 s
 

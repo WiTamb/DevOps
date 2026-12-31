@@ -1,0 +1,17 @@
+$ kubectl get pods -o wide -l app.kubernetes.io/name=taskflow-api
+NAME                            READY   STATUS    RESTARTS        AGE    IP           NODE                     NOMINATED NODE   READINESS GATES
+taskflow-api-5fdfb99dd4-rqtcz   1/1     Running   1 (6h35m ago)   6d3h   10.244.0.2   taskflow-control-plane   <none>           <none>
+
+$ kubectl get svc taskflow-api
+NAME           TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+taskflow-api   ClusterIP   10.96.12.150   <none>        8000/TCP   8d
+
+$ kubectl port-forward svc/taskflow-api 18080:8000
+Forwarding from 127.0.0.1:18080 -> 8000
+Forwarding from [::1]:18080 -> 8000
+
+$ curl http://localhost:18080/health
+{"status":"ok"}
+
+$ curl http://localhost:18080/tasks
+[{"title":"demo via port-forward","description":null,"completed":false,"id":1}]
