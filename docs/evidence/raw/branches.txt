@@ -1,0 +1,14 @@
+$ gh pr list --state all --json number,headRefName,state,title --template ...
+#25  docs/final-report        OPEN    docs: complete documentation and project deliverables
+#24  docs/final-report        CLOSED  docs: complete documentation and project deliverables
+#23  ci/docker-publish        MERGED  ci(cd): configure Docker Hub publishing and continuous deployment
+#22  security/dast            MERGED  ci(security): implement DAST scanning with OWASP ZAP on Kind
+#21  feature/kubernetes       MERGED  feat(k8s): deploy the application to Kubernetes (Kind)
+#20  security/sast            MERGED  ci(security): implement SAST scanning with Bandit
+#19  feature/grafana-tracing  MERGED  feat(observability): Grafana dashboard, OpenTelemetry tracing and full Compose stack
+#18  feature/observability    MERGED  feat(observability): add structured logging and Prometheus metrics
+#17  ci/github-actions        MERGED  ci: configure GitHub Actions CI pipeline
+#16  feature/docker           MERGED  build(docker): dockerize the application and add Docker Compose
+#15  feature/api-tests        MERGED  test(api): add automated API tests with coverage
+#14  feature/task-api         MERGED  feat(api): implement Task CRUD REST API
+#13  feature/project-setup    MERGED  chore: initialize project structure and tooling

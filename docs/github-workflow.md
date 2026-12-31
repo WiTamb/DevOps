@@ -67,7 +67,7 @@ gh secret set DOCKERHUB_TOKEN        # paste a Docker Hub access token (Read & W
 
 Recommended: protect `main` (Settings → Branches → Add rule: require PR + require status checks).
 
-## 5. Peer review guide (required by the course)
+## 5. Peer review guide (optional — declared not required by the instructor)
 
 The PDF grades **the feedback you give** to a classmate. Never fake a review: it must come
 from a real classmate's GitHub account, and yours must be written on their real repository.
@@ -75,14 +75,14 @@ from a real classmate's GitHub account, and yours must be written on their real 
 ### Invite a classmate to review your project
 
 ```powershell
-gh api -X PUT repos/<your-user>/taskflow-api/collaborators/<classmate-user> -f permission=push
+gh api -X PUT repos/WiTamb/DevOps/collaborators/<classmate-login> -f permission=push
 ```
 (or Settings → Collaborators → Add people). The classmate must accept the invitation e-mail.
 
 ### Request a review on one of your PRs
 
 ```powershell
-gh pr edit <pr-number> --add-reviewer <classmate-user>
+gh pr edit <pr-number> --add-reviewer <classmate-login>
 ```
 (or the "Reviewers" gear on the PR page). Keep the PR open until the review is done.
 

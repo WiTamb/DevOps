@@ -90,19 +90,19 @@ kubectl rollout undo deployment/taskflow-api       # back to the previous versio
 
 ### 7. Deploy the image published on Docker Hub
 
-The CI pipeline publishes the tested image as `<dockerhub-user>/taskflow-api:latest` and
-`<dockerhub-user>/taskflow-api:<commit-sha>`. Replace `<dockerhub-user>`:
+The CI pipeline publishes the tested image as `wiemta/taskflow-api:latest` and
+`wiemta/taskflow-api:<commit-sha>` (Docker Hub: https://hub.docker.com/r/wiemta/taskflow-api):
 
 ```bash
-kubectl set image deployment/taskflow-api taskflow-api=<dockerhub-user>/taskflow-api:<commit-sha>
+kubectl set image deployment/taskflow-api taskflow-api=wiemta/taskflow-api:<commit-sha>
 kubectl rollout status deployment/taskflow-api
 ```
 
 If the node cannot pull from the internet, pull on the host and load it:
 
 ```bash
-docker pull <dockerhub-user>/taskflow-api:<commit-sha>
-kind load docker-image <dockerhub-user>/taskflow-api:<commit-sha> --name taskflow
+docker pull wiemta/taskflow-api:<commit-sha>
+kind load docker-image wiemta/taskflow-api:<commit-sha> --name taskflow
 ```
 
 Prefer the commit SHA tag over `latest`: it identifies exactly which tested build is running.
@@ -133,5 +133,5 @@ pulling the published, tested image (section 7).
 |---------|-------------|
 | `ErrImagePull` / `ImagePullBackOff` with `taskflow-api:local` | image not loaded: run `kind load docker-image ...` again |
 | Pod `Running` but `0/1 READY` | readiness probe failing: `kubectl describe pod ...`, `kubectl logs ...` |
-| `x509: certificate signed by unknown authority` from kubectl on Windows | an antivirus with HTTPS scanning (e.g. Avast Web Shield) intercepts the connection to the local API server. Add an exception for `127.0.0.1` / `kubectl.exe` in the antivirus HTTPS scanning settings. |
-| `port-forward` fails: address already in use | choose another local port: `kubectl port-forward svc/taskflow-api 8081:8000` |
+| `x509: certificate signed by unknown authority` from kubectl on Windows | an antivirus with HTTPS scanning (e.g. Avast Web Shield) intercepts the connection to the local API server. Add an exception for `127.0.0.1` / `kubectl.exe` in the antivirus HTTPS scanning settings. Local-only workaround: `kubectl --insecure-skip-tls-verify ...` (never against a remote cluster). |
+| `port-forward` fails: address already in use / access forbidden | port 8080 is taken on this machine: choose another local port, e.g. `kubectl port-forward svc/taskflow-api 18080:8000` |
